@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R9-4490 Secure Share</title>
+
+<style>
+body {
+    margin: 0;
+    background: linear-gradient(135deg, #0a0a0a, #1a0033);
+    color: #fff;
+    font-family: Arial;
+    text-align: center;
+}
+
+/* حاوية */
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 15px;
+}
+
+/* الشعار */
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 15px 0;
+    padding: 12px;
+    border-radius: 15px;
+    background: rgba(128, 0, 128, 0.15);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(128, 0, 128, 0.4);
+    color: #c084fc;
+    box-shadow: 0 0 20px rgba(128, 0, 128, 0.5);
+}
+
+/* الحقول */
+textarea, input {
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(255,255,255,0.06);
+    color: white;
+    font-size: 14px;
+}
+
+/* الأزرار */
+button {
+    width: 100%;
+    padding: 12px;
+    margin: 6px 0;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    background: linear-gradient(45deg, #6d28d9, #000);
+    color: white;
+    box-shadow: 0 0 10px rgba(128,0,128,0.5);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* عرض المحتوى */
+#viewer {
+    margin-top: 15px;
+}
+
+img, video {
+    max-width: 100%;
+    border-radius: 10px;
+}
+
+audio {
+    width: 100%;
+}
+
+/* تحسين للجوال */
+@media (max-width: 400px) {
+    .logo {
+        font-size: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">R9-4490</div>
+
+<h3>⚡</h3>
+
+<textarea id="inputText" placeholder="اكتب النص هنا"></textarea>
+
+<button onclick="createTextLink()">🔒 إنشاء رابط نص</button>
+
+<input type="file" id="fileInput">
+
+<button onclick="createFileLink()">📁 إنشاء رابط ملف</button>
+
+<textarea id="outputLink" placeholder="الرابط يظهر هنا"></textarea>
+
+<button onclick="copyLink()">📋 نسخ الرابط</button>
+
+<div id="viewer"></div>
+
+</div>
+
+<script>
+// إنشاء رابط نص
+function createTextLink() {
+    let text = document.getElementById("inputText").value;
+    let encoded = btoa(unescape(encodeURIComponent(text)));
+    let url = window.location.origin + window.location.pathname + "?msg=" + encoded;
+    document.getElementById("outputLink").value = url;
+}
+
+// إنشاء رابط ملف
+function createFileLink() {
+    let file = document.getElementById("fileInput").files[0];
+    if (!file) return alert("اختر ملف أولاً");
+
+    let reader = new FileReader();
+    reader.onload = function() {
+        let base64 = reader.result;
+        let url = window.location.origin + window.location.pathname + "?data=" + encodeURIComponent(base64);
+        document.getElementById("outputLink").value = url;
+    };
+    reader.readAsDataURL(file);
+}
+
+// نسخ الرابط (حديث ويشتغل على الجوال)
+function copyLink() {
+    let text = document.getElementById("outputLink").value;
+
+    navigator.clipboard.writeText(text).then(() => {
+        alert("تم نسخ الرابط 🔥");
+    }).catch(() => {
+        alert("فشل النسخ ❌");
+    });
+}
+
+// قراءة الرابط
+window.onload = function() {
+    let params = new URLSearchParams(window.location.search);
+
+    let msg = params.get("msg");
+    if (msg) {
+        let decoded = decodeURIComponent(escape(atob(msg)));
+        document.getElementById("inputText").value = decoded;
+    }
+
+    let data = params.get("data");
+    if (data) {
+        let decoded = decodeURIComponent(data);
+        let viewer = document.getElementById("viewer");
+
+        if (decoded.startsWith("data:image")) {
+            viewer.innerHTML = `<img src="${decoded}">`;
+        } else if (decoded.startsWith("data:audio")) {
+            viewer.innerHTML = `<audio controls src="${decoded}"></audio>`;
+        } else if (decoded.startsWith("data:video")) {
+            viewer.innerHTML = `<video controls src="${decoded}"></video>`;
+        }
+    }
+};
+</script>
+
+</body>
+</html>
